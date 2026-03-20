@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQLD Study Web App</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-2: #f2f5fa;
+      --text: #17202a;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --danger: #dc2626;
+      --warning: #b45309;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #0f172a 0%, #16253f 100%);
+      color: #eef2ff;
+      padding: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: linear-gradient(135deg, #3b82f6, #14b8a6);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .side-section {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    .side-section h2 {
+      font-size: 14px;
+      margin: 0 0 12px;
+      color: #e2e8f0;
+      letter-spacing: .2px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .stat-card .value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .category-list, .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #e2e8f0;
+      background: rgba(255,255,255,0.06);
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .chip.active {
+      background: #dbeafe;
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    .side-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .main {
+      padding: 28px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.4fr .8fr .8fr auto auto;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .field, .btn, .panel {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .field {
+      padding: 0 14px;
+      height: 52px;
+      width: 100%;
+      outline: none;
+    }
+
+    .btn {
+      height: 52px;
+      padding: 0 18px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn.soft {
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border-color: transparent;
+    }
+
+    .btn.ghost {
+      background: #fff;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .tag {
+      background: var(--panel-2);
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-bar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #14b8a6);
+      transition: width .25s ease;
+    }
+
+    .question-card {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .question-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .qnum {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .difficulty {
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .question-title {
+      margin: 0 0 18px;
+      font-size: 21px;
+      line-height: 1.65;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .option:hover { transform: translateY(-1px); border-color: #93c5fd; }
+    .option.selected { border-color: #2563eb; background: #eff6ff; }
+    .option.correct { border-color: #10b981; background: #ecfdf5; }
+    .option.wrong { border-color: #ef4444; background: #fef2f2; }
+
+    .option .badge {
+      width: 28px;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--panel-2);
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .result-box.show { display: block; }
+    .result-box.correct { background: #ecfdf5; border-color: #bbf7d0; }
+    .result-box.wrong { background: #fef2f2; border-color: #fecaca; }
+
+    .result-box h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .result-box p {
+      margin: 0;
+      line-height: 1.7;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    .list-panel h3, .import-panel h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 10px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .question-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .question-item.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .question-item .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .question-item .title {
+      font-size: 14px;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status.correct { background: #ecfdf5; color: #047857; }
+    .status.wrong { background: #fef2f2; color: #b91c1c; }
+    .status.unseen { background: #f8fafc; color: #64748b; }
+
+    textarea.import-area {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 10px;
+      white-space: pre-line;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .content-grid { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .main { padding: 16px; }
+      .sidebar { padding: 16px; }
+      .topbar { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 24px; }
+      .question-title { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">SQL</div>
+        <div>
+          <h1>SQLD Study</h1>
+          <p>ADSP 스타일을 참고한 SQLD 학습용 단일 HTML 앱</p>
+        </div>
+      </div>
+
+      <section class="side-section">
+        <h2>학습 현황</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="label">전체 문제</div>
+            <div class="value" id="totalCount">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">정답 수</div>
+            <div class="value" id="correctCount">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">오답 수</div>
+            <div class="value" id="wrongCount">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">정답률</div>
+            <div class="value" id="accuracyRate">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <h2>카테고리</h2>
+        <div class="category-list" id="categoryList"></div>
+      </section>
+
+      <section class="side-section">
+        <h2>빠른 기능</h2>
+        <div class="quick-actions">
+          <button class="chip" id="showWrongOnlyBtn">오답만 보기</button>
+          <button class="chip" id="showUnsolvedOnlyBtn">미풀이만 보기</button>
+          <button class="chip" id="shuffleBtn">랜덤 섞기</button>
+          <button class="chip" id="resetProgressBtn">진도 초기화</button>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <h2>안내</h2>
+        <div class="side-note">
+          이 파일은 SQLD 학습용 웹앱 뼈대입니다. 저작권 문제가 있는 외부 문제은행을 대량 복제하지 않고, 직접 작성한 예시 문제와 JSON 가져오기 기능을 넣었습니다.
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <input class="field" id="searchInput" placeholder="문제, 키워드, 해설 검색" />
+        <select class="field" id="sortSelect">
+          <option value="default">정렬: 기본</option>
+          <option value="wrongFirst">정렬: 오답 우선</option>
+          <option value="unsolvedFirst">정렬: 미풀이 우선</option>
+          <option value="category">정렬: 카테고리</option>
+        </select>
+        <select class="field" id="modeSelect">
+          <option value="study">모드: 학습</option>
+          <option value="exam">모드: 시험</option>
+        </select>
+        <button class="btn soft" id="prevBtn">이전</button>
+        <button class="btn primary" id="nextBtn">다음</button>
+      </div>
+
+      <div class="content-grid">
+        <section>
+          <div class="panel hero">
+            <div>
+              <h2>SQLD 학습 웹앱</h2>
+              <p>
+                SQLD 과목 구조에 맞춰 카테고리별 학습, 검색, 오답 관리, 진행률 저장이 가능하도록 만들었습니다.
+                하단 가져오기 기능에 JSON 형식으로 문제를 추가하면 바로 문제은행처럼 확장할 수 있습니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">단일 HTML</span>
+                <span class="tag">localStorage 저장</span>
+                <span class="tag">오답노트</span>
+                <span class="tag">검색</span>
+                <span class="tag">시험 모드</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <div class="question-top">
+              <div class="qnum" id="questionNumber">문제 1</div>
+              <div class="difficulty" id="questionDifficulty">기본</div>
+            </div>
+            <h3 class="question-title" id="questionTitle">문제를 불러오는 중입니다.</h3>
+            <div class="options" id="optionsWrap"></div>
+            <div class="controls">
+              <button class="btn primary" id="checkBtn">정답 확인</button>
+              <button class="btn ghost" id="toggleBookmarkBtn">북마크</button>
+              <button class="btn ghost" id="showAnswerBtn">정답 보기</button>
+            </div>
+            <div class="result-box" id="resultBox">
+              <h3 id="resultTitle"></h3>
+              <p id="resultText"></p>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span id="progressText">0 / 0 풀이</span>
+                <span id="currentCategoryLabel">전체 카테고리</span>
+              </div>
+              <div class="progress-bar"><div id="progressBar"></div></div>
+            </div>
+          </div>
+
+          <div class="panel import-panel" style="margin-top:20px;">
+            <h3>문제 가져오기</h3>
+            <textarea class="import-area" id="importArea" spellcheck="false">[
+  {
+    "id": "custom-001",
+    "category": "데이터 모델링의 이해",
+    "difficulty": "기본",
+    "question": "후보키의 일반적인 특징으로 가장 적절한 것은?",
+    "options": [
+      "유일성과 최소성을 만족한다",
+      "반드시 외래키여야 한다",
+      "NULL 값을 반드시 포함해야 한다",
+      "항상 복합키여야 한다"
+    ],
+    "answer": 0,
+    "explanation": "후보키는 각 행을 유일하게 식별할 수 있어야 하고, 불필요한 속성이 없어야 하므로 유일성과 최소성을 만족합니다."
+  }
+]</textarea>
+            <div class="controls">
+              <button class="btn primary" id="importBtn">JSON 가져오기</button>
+              <button class="btn ghost" id="exportBtn">현재 문제 내보내기</button>
+            </div>
+            <div class="help">형식: id, category, difficulty, question, options[4], answer, explanation
+answer는 0부터 시작하는 선택지 인덱스입니다.</div>
+            <div class="footer-note">
+              참고: 요청하신 CBT 사이트는 SQLD 연습 문제를 제공하는 사이트로 널리 소개되어 있고, 비교 대상으로 주신 페이지는 ADSP 학습용 정리 페이지입니다. 다만 외부 문제를 대량 복제해 넣는 것은 저작권 문제가 있어 포함하지 않았습니다.
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="panel list-panel">
+            <h3>문제 목록</h3>
+            <div class="question-list" id="questionList"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const starterQuestions = [
+      {
+        id: "sqld-001",
+        category: "데이터 모델링의 이해",
+        difficulty: "기본",
+        question: "개념 데이터 모델에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "업무 관점에서 핵심 엔터티와 관계를 추상적으로 표현한다",
+          "물리적 저장 구조와 인덱스를 상세히 정의한다",
+          "특정 DBMS의 데이터 타입을 직접 명시한다",
+          "실행 계획을 기준으로 테이블을 재배치한다"
+        ],
+        answer: 0,
+        explanation: "개념 데이터 모델은 업무 요구사항을 이해하기 위한 상위 수준의 모델이며, 핵심 엔터티와 관계를 추상적으로 표현합니다."
+      },
+      {
+        id: "sqld-002",
+        category: "데이터 모델링의 이해",
+        difficulty: "기본",
+        question: "엔터티의 일반적인 특징으로 보기 어려운 것은?",
+        options: [
+          "업무상 관리할 필요가 있어야 한다",
+          "둘 이상의 인스턴스를 가질 수 있어야 한다",
+          "반드시 하나의 속성만 가져야 한다",
+          "식별이 가능해야 한다"
+        ],
+        answer: 2,
+        explanation: "엔터티는 여러 속성을 가질 수 있으며 하나의 속성만 가져야 한다는 제약은 없습니다."
+      },
+      {
+        id: "sqld-003",
+        category: "데이터 모델링의 이해",
+        difficulty: "기본",
+        question: "식별자에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "인스턴스를 유일하게 식별하는 수단이다",
+          "반드시 숫자형 데이터여야 한다",
+          "모든 속성을 포함해야 한다",
+          "외래키만 식별자가 될 수 있다"
+        ],
+        answer: 0,
+        explanation: "식별자는 각 인스턴스를 유일하게 구분하기 위한 속성 또는 속성의 집합입니다."
+      },
+      {
+        id: "sqld-004",
+        category: "데이터 모델과 SQL",
+        difficulty: "기본",
+        question: "정규화의 주요 목적으로 가장 적절한 것은?",
+        options: [
+          "중복을 줄이고 이상 현상을 방지한다",
+          "조회 속도를 항상 최대화한다",
+          "테이블 수를 가능한 한 줄인다",
+          "모든 NULL 값을 제거한다"
+        ],
+        answer: 0,
+        explanation: "정규화는 데이터 중복을 최소화하고 삽입, 수정, 삭제 이상 현상을 줄이는 것이 핵심 목적입니다."
+      },
+      {
+        id: "sqld-005",
+        category: "SQL 기본",
+        difficulty: "기본",
+        question: "SELECT 문에서 WHERE 절의 역할은 무엇인가?",
+        options: [
+          "조회할 행을 조건에 따라 제한한다",
+          "조회 결과의 열 이름을 변경한다",
+          "결과를 정렬한다",
+          "집계 결과를 필터링한다"
+        ],
+        answer: 0,
+        explanation: "WHERE 절은 개별 행 수준에서 조건을 적용하여 조회 대상 행을 제한합니다."
+      },
+      {
+        id: "sqld-006",
+        category: "SQL 기본",
+        difficulty: "기본",
+        question: "ORDER BY 절에 대한 설명으로 옳은 것은?",
+        options: [
+          "조회 결과의 표시 순서를 정한다",
+          "그룹을 생성한다",
+          "조인 조건을 지정한다",
+          "행을 삭제한다"
+        ],
+        answer: 0,
+        explanation: "ORDER BY는 결과 집합의 정렬 순서를 지정합니다."
+      },
+      {
+        id: "sqld-007",
+        category: "SQL 기본",
+        difficulty: "중간",
+        question: "GROUP BY를 사용한 후 집계 결과에 조건을 적용할 때 사용하는 절은?",
+        options: [
+          "WHERE",
+          "HAVING",
+          "ORDER BY",
+          "FROM"
+        ],
+        answer: 1,
+        explanation: "집계가 수행된 뒤 그룹 결과에 조건을 적용할 때는 HAVING 절을 사용합니다."
+      },
+      {
+        id: "sqld-008",
+        category: "SQL 기본",
+        difficulty: "기본",
+        question: "DISTINCT의 역할은 무엇인가?",
+        options: [
+          "중복된 행을 제거한다",
+          "NULL 값을 0으로 바꾼다",
+          "열의 타입을 변경한다",
+          "행을 그룹별로 나눈다"
+        ],
+        answer: 0,
+        explanation: "DISTINCT는 조회 결과에서 중복된 값을 제거합니다."
+      },
+      {
+        id: "sqld-009",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "INNER JOIN의 일반적인 결과로 가장 적절한 것은?",
+        options: [
+          "양쪽 테이블에서 조인 조건을 만족하는 행만 반환한다",
+          "왼쪽 테이블의 모든 행을 반환한다",
+          "오른쪽 테이블의 모든 행을 반환한다",
+          "조건과 무관하게 모든 조합을 반환한다"
+        ],
+        answer: 0,
+        explanation: "INNER JOIN은 조인 조건을 만족하는 공통 행만 반환합니다."
+      },
+      {
+        id: "sqld-010",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "OUTER JOIN의 특징으로 가장 적절한 것은?",
+        options: [
+          "매칭되지 않는 행도 포함할 수 있다",
+          "반드시 세 개 이상의 테이블을 사용해야 한다",
+          "집계 함수와 함께 사용할 수 없다",
+          "조인 조건을 생략해도 된다"
+        ],
+        answer: 0,
+        explanation: "OUTER JOIN은 한쪽 또는 양쪽 테이블에서 매칭되지 않는 행도 결과에 포함할 수 있습니다."
+      },
+      {
+        id: "sqld-011",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "서브쿼리에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "SQL 문 내부에 포함된 또 다른 SELECT 문이다",
+          "반드시 FROM 절에서만 사용할 수 있다",
+          "결과를 정렬할 수 없다",
+          "단 하나의 행만 반환해야 한다"
+        ],
+        answer: 0,
+        explanation: "서브쿼리는 SQL 문 안에 포함되는 또 다른 질의이며 WHERE, FROM, SELECT 등 여러 위치에서 사용할 수 있습니다."
+      },
+      {
+        id: "sqld-012",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "집합 연산자인 UNION의 일반적인 특징은?",
+        options: [
+          "중복을 제거한 합집합 결과를 반환한다",
+          "중복을 유지한 합집합 결과를 반환한다",
+          "교집합만 반환한다",
+          "차집합만 반환한다"
+        ],
+        answer: 0,
+        explanation: "UNION은 기본적으로 중복을 제거한 합집합을 반환합니다. 중복까지 유지하려면 UNION ALL을 사용합니다."
+      },
+      {
+        id: "sqld-013",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "다음 중 단일 행 함수에 해당하는 것은?",
+        options: [
+          "SUM",
+          "AVG",
+          "UPPER",
+          "COUNT"
+        ],
+        answer: 2,
+        explanation: "UPPER는 각 행의 문자열 값을 대문자로 바꾸는 단일 행 함수입니다."
+      },
+      {
+        id: "sqld-014",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "COUNT(*)에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "NULL 여부와 관계없이 행 수를 센다",
+          "NULL인 열은 행에서 제외한다",
+          "중복 제거가 기본이다",
+          "문자열 길이를 센다"
+        ],
+        answer: 0,
+        explanation: "COUNT(*)는 각 행 자체를 세기 때문에 특정 열의 NULL 여부와 무관하게 행 수를 계산합니다."
+      },
+      {
+        id: "sqld-015",
+        category: "관리 구문",
+        difficulty: "기본",
+        question: "DML에 해당하는 명령은 무엇인가?",
+        options: [
+          "CREATE",
+          "ALTER",
+          "INSERT",
+          "GRANT"
+        ],
+        answer: 2,
+        explanation: "INSERT는 데이터를 추가하는 DML 명령입니다."
+      },
+      {
+        id: "sqld-016",
+        category: "관리 구문",
+        difficulty: "기본",
+        question: "테이블 구조를 변경할 때 일반적으로 사용하는 명령은?",
+        options: [
+          "ALTER",
+          "COMMIT",
+          "SELECT",
+          "REVOKE"
+        ],
+        answer: 0,
+        explanation: "ALTER는 기존 객체의 구조를 변경할 때 사용합니다."
+      },
+      {
+        id: "sqld-017",
+        category: "관리 구문",
+        difficulty: "기본",
+        question: "트랜잭션을 최종 반영하는 명령은?",
+        options: [
+          "ROLLBACK",
+          "COMMIT",
+          "DELETE",
+          "TRUNCATE"
+        ],
+        answer: 1,
+        explanation: "COMMIT은 트랜잭션에서 수행한 변경 사항을 최종 반영합니다."
+      },
+      {
+        id: "sqld-018",
+        category: "관리 구문",
+        difficulty: "기본",
+        question: "권한을 부여하는 명령으로 가장 적절한 것은?",
+        options: [
+          "GRANT",
+          "REVOKE",
+          "DROP",
+          "MERGE"
+        ],
+        answer: 0,
+        explanation: "GRANT는 사용자에게 권한을 부여하는 DCL 명령입니다."
+      },
+      {
+        id: "sqld-019",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "윈도우 함수의 일반적인 특징으로 가장 적절한 것은?",
+        options: [
+          "행 간의 관계를 기반으로 순위나 누적값 등을 계산할 수 있다",
+          "항상 GROUP BY와 함께만 사용된다",
+          "WHERE 절에서만 사용할 수 있다",
+          "결과 행 수를 반드시 줄인다"
+        ],
+        answer: 0,
+        explanation: "윈도우 함수는 행 간 관계를 활용하지만 결과 행을 줄이지 않고 순위, 누적합 등을 계산할 수 있습니다."
+      },
+      {
+        id: "sqld-020",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "RANK 함수에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "동일한 값에 같은 순위를 부여하고 다음 순위는 건너뛴다",
+          "항상 연속된 순위만 부여한다",
+          "문자열 길이를 계산한다",
+          "중복 행을 제거한다"
+        ],
+        answer: 0,
+        explanation: "RANK는 동순위가 있을 경우 같은 순위를 부여하고 그 다음 순위를 건너뜁니다."
+      },
+      {
+        id: "sqld-021",
+        category: "데이터 모델과 SQL",
+        difficulty: "중간",
+        question: "반정규화에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "성능 향상을 위해 중복을 일부 허용하는 설계 기법이다",
+          "모든 중복을 제거하는 과정이다",
+          "개념 모델을 물리 모델로 변환하는 과정이다",
+          "트랜잭션을 종료하는 명령이다"
+        ],
+        answer: 0,
+        explanation: "반정규화는 조회 성능 등 목적을 위해 데이터 중복을 일부 허용하는 설계 기법입니다."
+      },
+      {
+        id: "sqld-022",
+        category: "SQL 기본",
+        difficulty: "기본",
+        question: "NULL에 대한 설명으로 가장 적절한 것은?",
+        options: [
+          "0이나 공백과 동일한 값이다",
+          "값이 존재하지 않음을 의미한다",
+          "문자열에서만 사용할 수 있다",
+          "비교 연산에서 항상 FALSE와 같다"
+        ],
+        answer: 1,
+        explanation: "NULL은 값이 없음을 의미하며 0이나 빈 문자열과 동일하게 취급할 수 없습니다."
+      },
+      {
+        id: "sqld-023",
+        category: "SQL 기본",
+        difficulty: "기본",
+        question: "집계 함수 중 행 수를 세는 함수는?",
+        options: [
+          "MAX",
+          "MIN",
+          "COUNT",
+          "ROUND"
+        ],
+        answer: 2,
+        explanation: "COUNT는 조건에 맞는 행 수 또는 NULL이 아닌 값의 개수를 계산할 때 사용합니다."
+      },
+      {
+        id: "sqld-024",
+        category: "SQL 활용",
+        difficulty: "중간",
+        question: "UNION ALL의 특징으로 가장 적절한 것은?",
+        options: [
+          "중복을 제거한다",
+          "중복을 유지한다",
+          "교집합만 반환한다",
+          "차집합만 반환한다"
+        ],
+        answer: 1,
+        explanation: "UNION ALL은 중복 제거 과정을 수행하지 않으므로 중복을 유지한 채 결과를 반환합니다."
+      },
+      {
+        id: "sqld-025",
+        category: "관리 구문",
+        difficulty: "중간",
+        question: "DELETE와 TRUNCATE를 비교한 설명으로 가장 적절한 것은?",
+        options: [
+          "둘 다 항상 WHERE 절이 필요하다",
+          "DELETE는 행 단위 삭제가 가능하고 TRUNCATE는 전체 삭제 성격이 강하다",
+          "TRUNCATE는 DML이고 DELETE는 DDL이다",
+          "둘은 완전히 동일하다"
+        ],
+        answer: 1,
+        explanation: "DELETE는 조건을 주어 행 단위 삭제가 가능하지만 TRUNCATE는 일반적으로 테이블 전체 데이터를 빠르게 제거하는 성격이 강합니다."
+      }
+    ];
+
+    const state = {
+      questions: [],
+      filtered: [],
+      currentIndex: 0,
+      selectedOption: null,
+      activeCategory: "전체",
+      wrongOnly: false,
+      unsolvedOnly: false,
+      examMode: false,
+      shuffled: false,
+      progress: JSON.parse(localStorage.getItem("sqld-study-progress") || "{}")
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadQuestions() {
+      const saved = localStorage.getItem("sqld-study-questions");
+      state.questions = saved ? JSON.parse(saved) : clone(starterQuestions);
+    }
+
+    function saveQuestions() {
+      localStorage.setItem("sqld-study-questions", JSON.stringify(state.questions));
+    }
+
+    function saveProgress() {
+      localStorage.setItem("sqld-study-progress", JSON.stringify(state.progress));
+    }
+
+    function getProgress(qid) {
+      return state.progress[qid] || { solved: false, correct: false, wrong: false, bookmark: false, selected: null };
+    }
+
+    function stats() {
+      const all = state.questions.length;
+      const values = Object.values(state.progress);
+      const solved = values.filter(v => v.solved).length;
+      const correct = values.filter(v => v.correct).length;
+      const wrong = values.filter(v => v.wrong).length;
+      const accuracy = solved ? Math.round((correct / solved) * 100) : 0;
+      return { all, solved, correct, wrong, accuracy };
+    }
+
+    function renderCategories() {
+      const wrap = el("categoryList");
+      const categories = ["전체", ...new Set(state.questions.map(q => q.category))];
+      wrap.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.activeCategory === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          state.activeCategory = cat;
+          state.currentIndex = 0;
+          applyFilters();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function applyFilters() {
+      const keyword = el("searchInput").value.trim().toLowerCase();
+      let list = [...state.questions];
+
+      if (state.activeCategory !== "전체") {
+        list = list.filter(q => q.category === state.activeCategory);
+      }
+
+      if (state.wrongOnly) {
+        list = list.filter(q => getProgress(q.id).wrong);
+      }
+
+      if (state.unsolvedOnly) {
+        list = list.filter(q => !getProgress(q.id).solved);
+      }
+
+      if (keyword) {
+        list = list.filter(q => [q.question, q.explanation, q.category, ...(q.options || [])]
+          .join(" ")
+          .toLowerCase()
+          .includes(keyword));
+      }
+
+      const sortValue = el("sortSelect").value;
+      if (sortValue === "wrongFirst") {
+        list.sort((a, b) => Number(getProgress(b.id).wrong) - Number(getProgress(a.id).wrong));
+      } else if (sortValue === "unsolvedFirst") {
+        list.sort((a, b) => Number(!getProgress(b.id).solved) - Number(!getProgress(a.id).solved));
+      } else if (sortValue === "category") {
+        list.sort((a, b) => a.category.localeCompare(b.category, "ko"));
+      }
+
+      if (state.shuffled) {
+        list = shuffle([...list]);
+      }
+
+      state.filtered = list;
+      if (state.currentIndex >= state.filtered.length) state.currentIndex = Math.max(0, state.filtered.length - 1);
+      renderCategories();
+      renderStats();
+      renderQuestionList();
+      renderCurrentQuestion();
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderStats() {
+      const s = stats();
+      el("totalCount").textContent = s.all;
+      el("correctCount").textContent = s.correct;
+      el("wrongCount").textContent = s.wrong;
+      el("accuracyRate").textContent = s.accuracy + "%";
+      el("progressText").textContent = s.solved + " / " + s.all + " 풀이";
+      el("progressBar").style.width = (s.all ? (s.solved / s.all) * 100 : 0) + "%";
+      el("currentCategoryLabel").textContent = state.activeCategory === "전체" ? "전체 카테고리" : state.activeCategory;
+    }
+
+    function renderQuestionList() {
+      const wrap = el("questionList");
+      wrap.innerHTML = "";
+      if (!state.filtered.length) {
+        wrap.innerHTML = '<div class="question-item"><div class="title">조건에 맞는 문제가 없습니다.</div></div>';
+        return;
+      }
+
+      state.filtered.forEach((q, idx) => {
+        const p = getProgress(q.id);
+        const item = document.createElement("div");
+        item.className = "question-item" + (idx === state.currentIndex ? " active" : "");
+        item.onclick = () => {
+          state.currentIndex = idx;
+          state.selectedOption = null;
+          renderQuestionList();
+          renderCurrentQuestion();
+        };
+
+        const statusClass = p.correct ? "correct" : p.wrong ? "wrong" : "unseen";
+        const statusText = p.correct ? "정답" : p.wrong ? "오답" : "미풀이";
+        item.innerHTML = `
+          <div class="meta">
+            <span>${idx + 1}. ${q.category}</span>
+            <span class="status ${statusClass}">${statusText}</span>
+          </div>
+          <div class="title">${escapeHtml(q.question)}</div>
+        `;
+        wrap.appendChild(item);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.filtered[state.currentIndex];
+      const optionsWrap = el("optionsWrap");
+      const resultBox = el("resultBox");
+      resultBox.className = "result-box";
+      resultBox.style.display = "none";
+      el("resultTitle").textContent = "";
+      el("resultText").textContent = "";
+
+      if (!q) {
+        el("questionNumber").textContent = "문제 없음";
+        el("questionDifficulty").textContent = "-";
+        el("questionTitle").textContent = "조건에 맞는 문제를 찾지 못했습니다.";
+        optionsWrap.innerHTML = "";
+        return;
+      }
+
+      const progress = getProgress(q.id);
+      state.selectedOption = progress.selected ?? null;
+
+      el("questionNumber").textContent = `문제 ${state.currentIndex + 1} / ${state.filtered.length}`;
+      el("questionDifficulty").textContent = q.difficulty || "기본";
+      el("questionTitle").textContent = q.question;
+      el("toggleBookmarkBtn").textContent = progress.bookmark ? "북마크 해제" : "북마크";
+
+      optionsWrap.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        const classes = ["option"];
+        if (state.selectedOption === idx) classes.push("selected");
+        div.className = classes.join(" ");
+        div.innerHTML = `<div class="badge">${idx + 1}</div><div>${escapeHtml(opt)}</div>`;
+        div.onclick = () => {
+          state.selectedOption = idx;
+          progress.selected = idx;
+          state.progress[q.id] = progress;
+          saveProgress();
+          renderCurrentQuestion();
+        };
+        optionsWrap.appendChild(div);
+      });
+
+      if (state.examMode) {
+        el("showAnswerBtn").style.display = "none";
+      } else {
+        el("showAnswerBtn").style.display = "inline-block";
+      }
+    }
+
+    function checkAnswer(forceShow = false) {
+      const q = state.filtered[state.currentIndex];
+      if (!q) return;
+      const progress = getProgress(q.id);
+      const options = [...document.querySelectorAll(".option")];
+      const resultBox = el("resultBox");
+      resultBox.style.display = "block";
+      resultBox.classList.add("show");
+
+      options.forEach((opt, idx) => {
+        opt.classList.remove("correct", "wrong");
+        if (idx === q.answer) opt.classList.add("correct");
+      });
+
+      if (!forceShow && state.selectedOption == null) {
+        el("resultTitle").textContent = "선택된 답안이 없습니다";
+        el("resultText").textContent = "먼저 보기 하나를 선택한 뒤 정답 확인을 눌러주세요.";
+        return;
+      }
+
+      if (forceShow) {
+        progress.solved = true;
+        progress.selected = q.answer;
+        progress.correct = false;
+        progress.wrong = false;
+        state.progress[q.id] = progress;
+        saveProgress();
+        resultBox.classList.remove("wrong");
+        resultBox.classList.add("correct");
+        el("resultTitle").textContent = `정답은 ${q.answer + 1}번입니다`;
+        el("resultText").textContent = q.explanation;
+        renderStats();
+        renderQuestionList();
+        return;
+      }
+
+      const isCorrect = Number(state.selectedOption) === Number(q.answer);
+      progress.solved = true;
+      progress.correct = isCorrect;
+      progress.wrong = !isCorrect;
+      progress.selected = state.selectedOption;
+      state.progress[q.id] = progress;
+      saveProgress();
+
+      if (!isCorrect && options[state.selectedOption]) {
+        options[state.selectedOption].classList.add("wrong");
+      }
+
+      resultBox.classList.remove("correct", "wrong");
+      resultBox.classList.add(isCorrect ? "correct" : "wrong");
+      el("resultTitle").textContent = isCorrect ? "정답입니다" : `오답입니다. 정답은 ${q.answer + 1}번입니다`;
+      el("resultText").textContent = q.explanation;
+      renderStats();
+      renderQuestionList();
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.filtered.length - 1) {
+        state.currentIndex += 1;
+        renderQuestionList();
+        renderCurrentQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestionList();
+        renderCurrentQuestion();
+      }
+    }
+
+    function toggleBookmark() {
+      const q = state.filtered[state.currentIndex];
+      if (!q) return;
+      const progress = getProgress(q.id);
+      progress.bookmark = !progress.bookmark;
+      state.progress[q.id] = progress;
+      saveProgress();
+      renderCurrentQuestion();
+    }
+
+    function resetProgress() {
+      if (!confirm("풀이 기록을 모두 초기화할까요?")) return;
+      state.progress = {};
+      saveProgress();
+      applyFilters();
+    }
+
+    function importQuestions() {
+      const raw = el("importArea").value.trim();
+      if (!raw) return alert("가져올 JSON이 비어 있습니다.");
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("배열 형식이 아닙니다.");
+        parsed.forEach((item, idx) => {
+          if (!item.id || !item.category || !item.question || !Array.isArray(item.options) || item.options.length < 2 || typeof item.answer !== "number") {
+            throw new Error(`${idx + 1}번째 항목 형식이 올바르지 않습니다.`);
+          }
+        });
+        const map = new Map(state.questions.map(q => [q.id, q]));
+        parsed.forEach(q => map.set(q.id, q));
+        state.questions = [...map.values()];
+        saveQuestions();
+        applyFilters();
+        alert(`${parsed.length}개 문제를 가져왔습니다.`);
+      } catch (err) {
+        alert("가져오기 실패: " + err.message);
+      }
+    }
+
+    function exportQuestions() {
+      const blob = new Blob([JSON.stringify(state.questions, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sqld-questions.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function initEvents() {
+      el("searchInput").addEventListener("input", () => { state.currentIndex = 0; applyFilters(); });
+      el("sortSelect").addEventListener("change", applyFilters);
+      el("modeSelect").addEventListener("change", (e) => {
+        state.examMode = e.target.value === "exam";
+        renderCurrentQuestion();
+      });
+      el("checkBtn").onclick = () => checkAnswer(false);
+      el("showAnswerBtn").onclick = () => checkAnswer(true);
+      el("nextBtn").onclick = nextQuestion;
+      el("prevBtn").onclick = prevQuestion;
+      el("toggleBookmarkBtn").onclick = toggleBookmark;
+      el("resetProgressBtn").onclick = resetProgress;
+      el("shuffleBtn").onclick = () => { state.shuffled = !state.shuffled; applyFilters(); };
+      el("showWrongOnlyBtn").onclick = () => {
+        state.wrongOnly = !state.wrongOnly;
+        if (state.wrongOnly) state.unsolvedOnly = false;
+        el("showWrongOnlyBtn").classList.toggle("active", state.wrongOnly);
+        el("showUnsolvedOnlyBtn").classList.toggle("active", state.unsolvedOnly);
+        state.currentIndex = 0;
+        applyFilters();
+      };
+      el("showUnsolvedOnlyBtn").onclick = () => {
+        state.unsolvedOnly = !state.unsolvedOnly;
+        if (state.unsolvedOnly) state.wrongOnly = false;
+        el("showUnsolvedOnlyBtn").classList.toggle("active", state.unsolvedOnly);
+        el("showWrongOnlyBtn").classList.toggle("active", state.wrongOnly);
+        state.currentIndex = 0;
+        applyFilters();
+      };
+      el("importBtn").onclick = importQuestions;
+      el("exportBtn").onclick = exportQuestions;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") nextQuestion();
+        if (e.key === "ArrowLeft") prevQuestion();
+        if (["1","2","3","4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const q = state.filtered[state.currentIndex];
+          if (q && q.options[idx] !== undefined) {
+            state.selectedOption = idx;
+            const p = getProgress(q.id);
+            p.selected = idx;
+            state.progress[q.id] = p;
+            saveProgress();
+            renderCurrentQuestion();
+          }
+        }
+      });
+    }
+
+    function init() {
+      loadQuestions();
+      initEvents();
+      applyFilters();
+    }
+
+    init();
+  </script>
+</body>
+</html>
